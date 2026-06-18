@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplicação Single Page para gerar, gerenciar e exportar logs de conexão divididos em Desconexão, Conexão Lenta e Outros.">
+    <title>LogLink // Gerador de Logs de Conexão</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Folha de Estilos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header animate-fade-in">
+            <div class="header-main-row">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.5c3-3 7-3 10 0"/><path d="M5 13a11.94 11.94 0 0 1 14 0"/><path d="M1 9.5a16.5 16.5 0 0 1 22 0"/></svg>
+                    </div>
+                    <h1>LogLink <span class="badge-beta">SPA</span></h1>
+                </div>
+                <button id="theme-toggle" class="btn-theme-toggle" aria-label="Alternar tema">
+                    <span class="theme-icon-container">
+                        <!-- Sun Icon (visible in light mode) -->
+                        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        <!-- Moon Icon (visible in dark mode) -->
+                        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </span>
+                    <span class="theme-text" id="theme-text">Modo Light</span>
+                </button>
+            </div>
+            <div class="header-sub-row">
+                <p class="subtitle">Console de Monitoramento & Geração de Incidentes de Rede</p>
+                <span class="author">Criado por: Alvaro Lopes Henriques Neto</span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD STATS -->
+        <section class="dashboard-stats animate-fade-in" id="dashboard-stats">
+            <div class="stat-card total" id="stat-total-card">
+                <div class="stat-info">
+                    <span class="stat-label">Total de Ocorrências</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+                <div class="stat-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                </div>
+            </div>
+            <div class="stat-card disconnection" id="stat-disconnection-card">
+                <div class="stat-info">
+                    <span class="stat-label">Desconexões</span>
+                    <span class="stat-value" id="stat-disconnection">0</span>
+                </div>
+                <div class="stat-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.84 12.2a4.5 4.5 0 0 0-8.68-1.74m-.56 5.64L3 21"/><path d="M5.01 10.3A11.93 11.93 0 0 1 12 8a11.8 11.8 0 0 1 6.96 2.27"/><path d="M8.5 13.5a7 7 0 0 1 7.15-1.07"/><path d="M12 20h.01"/></svg>
+                </div>
+            </div>
+            <div class="stat-card slow" id="stat-slow-card">
+                <div class="stat-info">
+                    <span class="stat-label">Conexão Lenta</span>
+                    <span class="stat-value" id="stat-slow">0</span>
+                </div>
+                <div class="stat-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                </div>
+            </div>
+            <div class="stat-card other" id="stat-other-card">
+                <div class="stat-info">
+                    <span class="stat-label">Outros Eventos</span>
+                    <span class="stat-value" id="stat-other">0</span>
+                </div>
+                <div class="stat-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-layout">
+            <!-- LEFT COLUMN: FORM -->
+            <section class="form-section panel animate-slide-up">
+                <h2 class="panel-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    Registrar Ocorrência
+                </h2>
+                
+                <form id="log-form" class="log-form">
+                    <!-- EVENT TYPE SELECTOR (CARDS) -->
+                    <div class="form-group">
+                        <label class="form-label">Tipo do Evento <span class="required">*</span></label>
+                        <div class="category-selectors">
+                            <label class="category-btn-label">
+                                <input type="radio" name="category" value="Desconexão" required checked>
+                                <span class="category-btn discon-style">
+                                    <span class="dot"></span>
+                                    Desconexão
+                                </span>
+                            </label>
+                            <label class="category-btn-label">
+                                <input type="radio" name="category" value="Conexão Lenta">
+                                <span class="category-btn slow-style">
+                                    <span class="dot"></span>
+                                    Conexão Lenta
+                                </span>
+                            </label>
+                            <label class="category-btn-label">
+                                <input type="radio" name="category" value="Outros">
+                                <span class="category-btn other-style">
+                                    <span class="dot"></span>
+                                    Outros
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- TIMESTAMP & DURATION -->
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="timestamp" class="form-label">Data e Hora <span class="required">*</span></label>
+                            <input type="datetime-local" id="timestamp" name="timestamp" required class="form-input">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="duration" class="form-label">Duração <span class="label-hint">(minutos)</span></label>
+                            <input type="number" id="duration" name="duration" min="1" placeholder="Ex: 15" class="form-input">
+                        </div>
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="form-group">
+                        <label for="description" class="form-label">Descrição da Ocorrência <span class="required">*</span></label>
+                        <textarea id="description" name="description" placeholder="Descreva detalhes como serviços afetados, código de erro ou sintomas observados..." rows="4" required class="form-input textarea"></textarea>
+                        <div class="quick-tags">
+                            <span class="tag-title">Sugestões rápidas:</span>
+                            <button type="button" class="btn-tag" data-text="Queda total do link principal de internet fibra.">Fibra fora do ar</button>
+                            <button type="button" class="btn-tag" data-text="Latência alta acima de 250ms com perda de pacotes de 15%.">Latência alta</button>
+                            <button type="button" class="btn-tag" data-text="Instabilidade rotineira no Wi-Fi corporativo na sala de reuniões.">Oscilação Wi-Fi</button>
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button type="submit" class="btn btn-primary" id="btn-submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        Registrar Evento
+                    </button>
+                </form>
+            </section>
+
+            <!-- RIGHT COLUMN: HISTORY & ACTIONS -->
+            <section class="history-section panel animate-slide-up" style="animation-delay: 0.1s;">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+                        Histórico de Logs
+                    </h2>
+                    
+                    <!-- ACTIONS BAR -->
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary btn-sm" id="btn-mock" title="Gera 5 logs fictícios para visualização">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A5 5 0 0 0 8 8"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                            Logs de Exemplo
+                        </button>
+                        <button class="btn btn-secondary btn-sm" id="btn-export-csv" title="Exportar histórico atual como CSV">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            Exportar CSV
+                        </button>
+                        <button class="btn btn-secondary btn-sm" id="btn-export-json" title="Exportar histórico atual como JSON">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+                            Exportar JSON
+                        </button>
+                        <button class="btn btn-danger-outline btn-sm" id="btn-clear" title="Limpar todos os logs registrados">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                            Limpar Tudo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FILTER BAR -->
+                <div class="filters-container">
+                    <div class="search-wrapper">
+                        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="text" id="search-input" placeholder="Buscar por descrição..." class="form-input search-input">
+                    </div>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">Todos</button>
+                        <button class="filter-tab" data-filter="Desconexão">Desconexões</button>
+                        <button class="filter-tab" data-filter="Conexão Lenta">Lentas</button>
+                        <button class="filter-tab" data-filter="Outros">Outros</button>
+                    </div>
+                </div>
+
+                <!-- LOG LIST CONTAINER -->
+                <div class="logs-wrapper">
+                    <div id="logs-container" class="logs-container">
+                        <!-- LOGS WILL BE DYNAMICALLY INJECTED HERE -->
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                            </div>
+                            <h3>Nenhum log registrado</h3>
+                            <p>Use o formulário ao lado para adicionar um novo log ou clique no botão de <strong>Logs de Exemplo</strong> para testar a aplicação.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL CONFIRMATION (CUSTOM DYNAMIC MODAL) -->
+    <div class="modal-backdrop" id="confirmation-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirmar Ação</h3>
+                <button class="btn-close-modal" id="modal-close-x">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza de que deseja apagar permanentemente todos os logs? Esta ação não poderá ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel">Cancelar</button>
+                <button class="btn btn-danger" id="modal-confirm">Confirmar Exclusão</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast-notification">
+        <span id="toast-message">Mensagem do sistema</span>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="app.js"></script>
+</body>
+</html>
